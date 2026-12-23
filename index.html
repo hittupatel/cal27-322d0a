@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#6E1A2A">
+<meta name="apple-mobile-web-app-title" content="Mandir Calendar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Raleigh Mandir Calendar</title>
+<style>
+:root{--maroon:#6E1A2A;--saffron:#D9731F;--cream:#FBF1E7;--line:#E6D5C8;--ink:#2B2B2B;--grey:#6F645D;
+--U:#6E1A2A;--B:#D9731F;--N:#2E7D5B;--P:#A07A12;--R:#4F6D8F;--T:#7A5C99;--W:#8C8179;--O:#444}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:#F7F1EB}
+header{background:var(--maroon);color:#fff;padding:20px 18px 16px}
+header .org{font-size:11px;letter-spacing:2px;font-weight:700;color:#F4B27A}
+header h1{font-family:Cambria,Georgia,serif;font-size:28px;margin:4px 0 2px}
+header .sub{font-size:14px;color:#F6DCC6}
+main{max-width:1160px;margin:0 auto;padding:14px}
+.nav{position:sticky;top:0;z-index:5;background:#F7F1EB;box-shadow:0 1px 4px rgba(110,26,42,.15)}
+.nav .in{max-width:1160px;margin:0 auto;padding:8px 14px;display:flex;gap:8px;align-items:center}
+.months{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;position:relative}
+.months::-webkit-scrollbar{display:none}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+.months button{flex:0 0 auto;min-width:52px;min-height:44px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;font-size:15px;font-weight:700}
+.months button.cur{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+#fb{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--maroon);background:#fff;color:var(--maroon);border-radius:12px;font-size:15px;font-weight:700}
+#fb[aria-expanded=true]{background:var(--maroon);color:#fff}
+#fp{max-width:1160px;margin:0 auto;padding:2px 14px 12px;max-height:70vh;overflow:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.legend button,.quick button,#past{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;min-height:40px;padding:6px 14px;font-size:14px;display:flex;align-items:center;gap:7px}
+.legend.one button{opacity:.55}
+.legend button[aria-pressed=true]{opacity:1;background:var(--maroon);border-color:var(--maroon);color:#fff;font-weight:700}
+.legend button[aria-pressed=true] .dot{box-shadow:0 0 0 2px #fff}
+#past{margin:0 0 12px;color:var(--maroon);font-weight:700}
+[hidden]{display:none!important}
+#top{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;min-height:46px;padding:0 16px;border:0;border-radius:999px;background:var(--maroon);color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.dot{width:10px;height:10px;border-radius:50%}
+.quick{display:flex;flex-wrap:wrap;gap:8px}
+.quick button{color:var(--maroon);font-weight:700}
+#multi[aria-pressed=true]{background:var(--cream);border:2px solid var(--maroon)}
+#multi[aria-pressed=true]::before{content:"✓"}
+#ib{margin-top:10px;min-height:40px;padding:6px 14px;border:1px solid #F4B27A;border-radius:999px;background:transparent;color:#fff;font-size:14px;font-weight:700}
+#ic{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:10;max-width:440px;margin:0 auto;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 4px 24px rgba(0,0,0,.3)}
+#ic:focus{outline:none}
+#ic .hd{display:flex;gap:12px;align-items:center}
+#ic img{width:48px;height:48px;border-radius:11px}
+#ic b{color:var(--maroon);font-size:17px}
+#ic p{margin:2px 0 0;font-size:14px;color:var(--grey)}
+#ic ol{margin:12px 0 0;padding-left:22px;font-size:15px;line-height:1.6}
+#ic .bt{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+#ic .bt button{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:15px;font-weight:700}
+#ic #iy{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start}
+.month{scroll-margin-top:70px;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(110,26,42,.08)}
+.month h2{font-family:Cambria,Georgia,serif;color:var(--maroon);font-size:19px;margin:0 0 8px;border-bottom:2px solid var(--cream);padding-bottom:4px}
+.day+.day{border-top:1px solid #F1E6DC}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ev{position:relative;display:flex;gap:8px;padding:4px 0;font-size:14px;line-height:1.3}
+.ev .d{flex:0 0 74px;font-weight:700;color:var(--grey);font-size:12.5px;padding-top:1px}
+.ev .t{border-left:3px solid var(--c);padding-left:8px;min-width:0}
+.ev .h{color:var(--grey);font-size:12.5px;white-space:nowrap}
+.ev.B .t{font-weight:700}
+.ev.U{background:#FCF3E6;border-radius:8px;padding:6px 8px 6px 0;margin:3px 0}
+.ev.U .d{color:var(--maroon);padding-left:8px;flex-basis:82px;margin-right:-8px}
+.ev.U .t{font-weight:700;color:var(--maroon)}
+.ev.U .h{font-weight:400}
+.wk{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;font-size:13px;color:var(--grey);line-height:1.45}
+.wk b{color:var(--ink)}
+.wk .u,.wk .u b{color:var(--maroon)}
+.month h2+.wk{border-top:0;margin-top:0;padding-top:0}
+.empty{font-size:13px;color:var(--grey);font-style:italic}
+.month h2 span{color:var(--grey);font-weight:400;font-size:.8em}
+.year{grid-column:1/-1;font-family:Cambria,Georgia,serif;font-size:26px;font-weight:700;color:var(--maroon);margin:8px 4px -4px}
+.months .yr{flex:0 0 auto;align-self:center;padding:0 4px;font-size:14px;font-weight:700;color:var(--maroon)}
+.note{font-size:12.5px;color:var(--grey);margin:12px 2px}
+@media(max-width:700px){header{padding:14px 16px 12px}header h1{font-size:24px}main{padding:10px 10px 80px}.nav .in{padding:7px 10px}
+.ev{font-size:15.5px;padding:6px 0}.ev .d,.ev .h{font-size:13.5px}.wk{font-size:14.5px}.month h2{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="org">BAPS SHRI SWAMINARAYAN MANDIR · RALEIGH</div>
+  <h1>Raleigh Mandir Calendar</h1>
+  <div class="sub">Dates may still change · Updated <span id="upd"></span></div>
+  <button id="ib" hidden>Install as an app</button>
+</header>
+<nav class="nav">
+  <div class="in"><div class="months" id="mn"></div><button id="fb" aria-expanded="false" aria-controls="fp">Filter</button></div>
+  <div id="fp" hidden>
+    <div class="legend" id="lg"></div>
+    <div class="quick"><button id="multi" aria-pressed="false">Select multiple</button><button id="all">Show everything</button></div>
+  </div>
+</nav>
+<main>
+  <button id="past" hidden></button>
+  <div class="grid" id="g"></div>
+  <p class="note">Taken from the BAPS Raleigh Events calendar and kept up to date automatically. Local meetings, practices and some other activities are left out.</p>
+</main>
+<button id="top" hidden>↑ Top</button>
+<div id="ic" role="dialog" aria-labelledby="it" tabindex="-1" hidden>
+  <div class="hd"><img src="icon-192.png" alt=""><div><b id="it">Install the calendar</b><p>Opens from your home screen and always has the latest dates.</p></div></div>
+  <ol id="is" hidden></ol>
+  <div class="bt"><button id="ix">Not now</button><button id="iy">Install</button></div>
+</div>
+<script>
+const LIVE = "https://script.google.com/macros/s/AKfycbweqExoMFyo8JfkWIcfr-QUgh8-RcvCbPFGRsgP1t47zSjHIhxW76jObTM4tnSpfPVKbQ/exec"; // dates straight from the mandir's calendar
+let D = {"events": [{"s": "2027-01-03", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-01-03", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-01-03", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-01-08", "e": "", "t": "ParaSabha: Morrisville, Cary, Apex, Wake Forest, & NC State F1", "h": "6 PM", "k": "N"}, {"s": "2027-01-08", "e": "2027-01-10", "t": "RAM 2027 - OR, IT, Aksharpith & Facilities - Southeast", "h": "8:30 AM", "k": "R"}, {"s": "2027-01-10", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-01-10", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-01-15", "e": "2027-01-17", "t": "BKY RKC - Atlanta", "h": "", "k": "R"}, {"s": "2027-01-17", "e": "", "t": "Jholi Parva / Makar Sankranti", "h": "4 PM", "k": "U"}, {"s": "2027-01-17", "e": "", "t": "Local Activities Meeting (LAM)", "h": "9 AM", "k": "R"}, {"s": "2027-01-17", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-01-19", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-01-22", "e": "2027-02-02", "t": "Akshar Brahma Satra", "h": "", "k": "R"}, {"s": "2027-01-22", "e": "", "t": "Poshi Punam / Gunatit Diksha Din", "h": "", "k": "P"}, {"s": "2027-01-22", "e": "", "t": "Punam Mahapuja", "h": "6 PM", "k": "P"}, {"s": "2027-01-24", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-01-24", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-01-29", "e": "", "t": "Paragoshthi", "h": "8 PM", "k": "N"}, {"s": "2027-01-31", "e": "", "t": "Satsang Exam Pre-test", "h": "9 AM", "k": "T"}, {"s": "2027-01-31", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-01-31", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-02-02", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-02-07", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-02-07", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-02-11", "e": "", "t": "Vasant Panchami / Shastriji Maharaj Jayanti Tithi", "h": "", "k": "P"}, {"s": "2027-02-11", "e": "", "t": "Vasant Panchami Tithi Sabha", "h": "7:30 PM", "k": "P"}, {"s": "2027-02-12", "e": "", "t": "ParaSabha: Morrisville, Cary, Apex, Wake Forest, & NC State F1", "h": "6 PM", "k": "N"}, {"s": "2027-02-12", "e": "2027-02-13", "t": "RMM - Birmingham", "h": "", "k": "R"}, {"s": "2027-02-14", "e": "", "t": "Vasant Panchami", "h": "4 PM", "k": "U"}, {"s": "2027-02-14", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-02-17", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-02-20", "e": "", "t": "Punam · Mahapuja", "h": "6 PM", "k": "P"}, {"s": "2027-02-21", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-02-21", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-02-28", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-02-28", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-03-04", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-03-07", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-03-07", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-03-12", "e": "", "t": "ParaSabha: Morrisville, Cary, Apex, Wake Forest, & NC State F1", "h": "6 PM", "k": "N"}, {"s": "2027-03-14", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-03-14", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-03-18", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-03-21", "e": "", "t": "Fuldol / Holi", "h": "4 PM", "k": "U"}, {"s": "2027-03-21", "e": "", "t": "Bhagatji Maharaj Jayanti Tithi / Fuldol", "h": "", "k": "P"}, {"s": "2027-03-21", "e": "", "t": "Punam · Mahapuja", "h": "11 AM", "k": "P"}, {"s": "2027-03-21", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-03-26", "e": "", "t": "Paragoshthi", "h": "8 PM", "k": "N"}, {"s": "2027-03-26", "e": "2027-03-28", "t": "NC27 Group Leads Meeting", "h": "", "k": "R"}, {"s": "2027-03-28", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-03-28", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-04-02", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-04-04", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-04-04", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-04-09", "e": "", "t": "ParaSabha: Morrisville, Cary, Apex, Wake Forest, & NC State F1", "h": "6 PM", "k": "N"}, {"s": "2027-04-11", "e": "", "t": "Shri Hari Jayanti / Ram Navmi", "h": "4 PM", "k": "U"}, {"s": "2027-04-11", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-04-15", "e": "", "t": "Shri Hari Jayanti / Ram Navmi Tithi", "h": "", "k": "P"}, {"s": "2027-04-15", "e": "", "t": "Shri Hari Jayanti / Ram Navmi Tithi Sabha", "h": "7:30 PM", "k": "P"}, {"s": "2027-04-17", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-04-18", "e": "", "t": "Shri Hari Jayanti (behno samaiyo)", "h": "4 PM", "k": "U"}, {"s": "2027-04-18", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-04-18", "e": "", "t": "Ravi Sabha for Bhaiyo (Gym)", "h": "4 PM", "k": "W"}, {"s": "2027-04-20", "e": "", "t": "Punam · Mahapuja", "h": "6 PM", "k": "P"}, {"s": "2027-04-23", "e": "", "t": "Paragoshthi", "h": "8 PM", "k": "N"}, {"s": "2027-04-25", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-04-25", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-04-30", "e": "", "t": "Paragoshthi (tentative)", "h": "8 PM", "k": "N"}, {"s": "2027-05-02", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-05-02", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-05-02", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-05-09", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-05-09", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-05-14", "e": "", "t": "ParaSabha: Morrisville, Cary, Apex, Wake Forest, & NC State F1", "h": "6 PM", "k": "N"}, {"s": "2027-05-16", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-05-16", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-05-16", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-05-20", "e": "", "t": "Punam · Mahapuja", "h": "6 PM", "k": "P"}, {"s": "2027-05-22", "e": "", "t": "Walkathon", "h": "7 AM", "k": "B"}, {"s": "2027-05-23", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-05-23", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-05-28", "e": "", "t": "Paragoshthi", "h": "8 PM", "k": "N"}, {"s": "2027-05-30", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-05-30", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-06-01", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-06-02", "e": "", "t": "Yogiji Maharaj Jayanti Tithi", "h": "", "k": "P"}, {"s": "2027-06-02", "e": "", "t": "Yogiji Maharaj Jayanti Tithi Sabha", "h": "7:30 PM", "k": "P"}, {"s": "2027-06-05", "e": "", "t": "Walkathon Rain Date", "h": "7 AM", "k": "B"}, {"s": "2027-06-06", "e": "", "t": "Yogi Jayanti (યોગી જયંતિ)", "h": "4 PM", "k": "U"}, {"s": "2027-06-06", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-06-11", "e": "", "t": "ParaSabha: Morrisville, Cary, Apex, Wake Forest, & NC State F1", "h": "6 PM", "k": "N"}, {"s": "2027-06-13", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-06-13", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-06-14", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-06-18", "e": "", "t": "Punam · Mahapuja", "h": "6 PM", "k": "P"}, {"s": "2027-06-20", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-06-20", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-06-25", "e": "", "t": "Paragoshthi", "h": "8 PM", "k": "N"}, {"s": "2027-06-27", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-06-27", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-06-30", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-07-04", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-07-04", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-07-09", "e": "", "t": "ParaSabha: Morrisville, Cary, Apex, Wake Forest, & NC State F1", "h": "6 PM", "k": "N"}, {"s": "2027-07-11", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-07-11", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-07-14", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-07-15", "e": "2027-07-18", "t": "NC27 - K2 Shibir", "h": "", "k": "R"}, {"s": "2027-07-18", "e": "", "t": "Guru Purnima (ગુરુ પૂર્ણિમા)", "h": "4 PM", "k": "U"}, {"s": "2027-07-18", "e": "", "t": "Punam · Mahapuja", "h": "11 AM", "k": "P"}, {"s": "2027-07-18", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-07-19", "e": "2027-07-22", "t": "NC27 - K1", "h": "", "k": "R"}, {"s": "2027-07-22", "e": "2027-07-25", "t": "NC27 - Bal", "h": "", "k": "R"}, {"s": "2027-07-25", "e": "2027-07-28", "t": "NC27 - Yuva", "h": "11 AM", "k": "R"}, {"s": "2027-07-25", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-07-25", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-07-30", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-08-01", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-08-01", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-08-08", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-08-08", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-08-12", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-08-13", "e": "", "t": "ParaSabha: Morrisville, Cary, Apex, Wake Forest, & NC State F1", "h": "6 PM", "k": "N"}, {"s": "2027-08-15", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-08-15", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-08-17", "e": "", "t": "Punam · Mahapuja", "h": "6 PM", "k": "P"}, {"s": "2027-08-22", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-08-22", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-08-25", "e": "", "t": "Janmashtami", "h": "", "k": "P"}, {"s": "2027-08-25", "e": "", "t": "Janmashtami Tithi Sabha", "h": "7:30 PM", "k": "P"}, {"s": "2027-08-28", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-08-29", "e": "", "t": "Janmashtami (જન્માષ્ટમી)", "h": "4 PM", "k": "U"}, {"s": "2027-08-29", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-09-05", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-09-05", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-09-10", "e": "", "t": "ParaSabha: Morrisville, Cary, Apex, Wake Forest, & NC State F1", "h": "6 PM", "k": "N"}, {"s": "2027-09-11", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-09-12", "e": "", "t": "Jal Jhilani (જલઝીલણી)", "h": "4 PM", "k": "U"}, {"s": "2027-09-12", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-09-15", "e": "", "t": "Punam · Mahapuja", "h": "6 PM", "k": "P"}, {"s": "2027-09-19", "e": "", "t": "Shraddh Sabha (શ્રાદ્ધ સભા)", "h": "4 PM", "k": "U"}, {"s": "2027-09-19", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-09-24", "e": "", "t": "Mahant Swami Maharaj Jayanti", "h": "", "k": "P"}, {"s": "2027-09-24", "e": "", "t": "Mahant Swami Maharaj Jayanti Tithi Sabha", "h": "7:30 PM", "k": "P"}, {"s": "2027-09-26", "e": "", "t": "Mahant Swami Maharaj Janma Jayanti", "h": "4 PM", "k": "U"}, {"s": "2027-09-26", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-09-26", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-10-01", "e": "", "t": "Mahila Bhakti Parva", "h": "8 PM", "k": "B"}, {"s": "2027-10-02", "e": "", "t": "Mahila Bhakti Parva", "h": "8 PM", "k": "B"}, {"s": "2027-10-03", "e": "", "t": "Mahant Swami Maharaj Janma Jayanti (behno samaiyo)", "h": "4 PM", "k": "U"}, {"s": "2027-10-03", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-10-03", "e": "", "t": "Ravi Sabha for Bhaiyo (Gym)", "h": "4 PM", "k": "W"}, {"s": "2027-10-08", "e": "", "t": "Mahila Bhakti Parva", "h": "8 PM", "k": "B"}, {"s": "2027-10-08", "e": "", "t": "ParaSabha: Morrisville, Cary, Apex, Wake Forest, & NC State F1", "h": "6 PM", "k": "N"}, {"s": "2027-10-09", "e": "", "t": "Mahila Bhakti Parva", "h": "8 PM", "k": "B"}, {"s": "2027-10-10", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-10-10", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-10-11", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-10-14", "e": "", "t": "Mandir Patotsav Vidhi", "h": "6 PM", "k": "B"}, {"s": "2027-10-14", "e": "", "t": "Sharad Purnima / Raleigh Mandir Patotsav", "h": "", "k": "P"}, {"s": "2027-10-17", "e": "", "t": "Sharad Purnima (શરદ પૂર્ણિમા)", "h": "4 PM", "k": "U"}, {"s": "2027-10-17", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-10-24", "e": "", "t": "Kids' Diwali Celebration (બાળ દિવાળી ઉત્સવ)", "h": "", "k": "U"}, {"s": "2027-10-24", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-10-24", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-10-25", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-10-29", "e": "", "t": "Diwali · Chopda Pujan", "h": "", "k": "U"}, {"s": "2027-10-30", "e": "", "t": "Annakut · New Year", "h": "", "k": "U"}, {"s": "2027-10-31", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-10-31", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-11-07", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-11-07", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-11-10", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-11-12", "e": "", "t": "ParaSabha: Morrisville, Cary, Apex, Wake Forest, & NC State F1", "h": "6 PM", "k": "N"}, {"s": "2027-11-14", "e": "", "t": "Punam · Mahapuja", "h": "11 AM", "k": "P"}, {"s": "2027-11-14", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-11-14", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-11-21", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-11-21", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-11-24", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-11-28", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-11-28", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-12-05", "e": "", "t": "Pramukh Swami Maharaj Janma Jayanti", "h": "4 PM", "k": "U"}, {"s": "2027-12-05", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-12-06", "e": "", "t": "Pramukh Swami Maharaj Jayanti", "h": "", "k": "P"}, {"s": "2027-12-06", "e": "", "t": "Pramukh Swami Maharaj Jayanti Tithi Sabha", "h": "7:30 PM", "k": "P"}, {"s": "2027-12-09", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-12-10", "e": "", "t": "ParaSabha: Morrisville, Cary, Apex, Wake Forest, & NC State F1", "h": "6 PM", "k": "N"}, {"s": "2027-12-12", "e": "", "t": "Pramukh Swami Maharaj Janma Jayanti (behno samaiyo)", "h": "4 PM", "k": "U"}, {"s": "2027-12-12", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-12-12", "e": "", "t": "Ravi Sabha for Bhaiyo (Gym)", "h": "4 PM", "k": "W"}, {"s": "2027-12-13", "e": "", "t": "Punam · Mahapuja", "h": "6 PM", "k": "P"}, {"s": "2027-12-19", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-12-19", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}, {"s": "2027-12-23", "e": "", "t": "Ekadashi", "h": "", "k": "P"}, {"s": "2027-12-26", "e": "", "t": "Premvati Sabha", "h": "2 PM", "k": "W"}, {"s": "2027-12-26", "e": "", "t": "Ravi Sabha", "h": "4 PM", "k": "W"}], "upd": "Dec 23, 2026", "ts": 1798049518879};
+try { const x = JSON.parse(localStorage.getItem("cal27-data")); if (good(x) && x.ts > D.ts) D = shown(x); } catch (_) {}
+// Some activities are not for a public page
+function shown(x){
+  x.events = x.events.filter(e => !/BKST|sl?eep ?over|overnight|\bouting\b|practice|rehearsal|dry run/i.test(e.t) && ("URW".includes(e.k) || !/\b(kids?|child(ren)?|bal|balika|shishu|kishore|kishori|KDC)\b/i.test(e.t)));
+  return x;
+}
+function good(x){
+  return !!x && x.ts > 0 && Array.isArray(x.events) && x.events.length > 100 && typeof x.upd === "string" &&
+    x.events.every(e => /^20\d\d-\d\d-\d\d$/.test(e.s) && /^(\d{4}-\d\d-\d\d)?$/.test(e.e) && /^[UBNRTPWO]$/.test(e.k) && typeof e.t === "string" && typeof e.h === "string");
+}
+const K = {U:"Samaiyas & Utsavs",N:"ParaSabha & Paragoshthi",P:"Punam, Ekadashi & tithis",R:"Regional & national",T:"Exams & training",W:"Weekly sabhas",O:"Other"};
+let keys = [];
+let picks = [], multi = false; // groups to show; none picked shows everything
+const M = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $ = id => document.getElementById(id);
+const day = s => new Date(s + "T12:00:00");
+const when = e => {
+  const a = day(e.s).toLocaleDateString("en-US", {weekday:"short"}) + " " + +e.s.slice(8);
+  if (!e.e) return a;
+  return a + "–" + (e.e.slice(5,7) === e.s.slice(5,7) ? +e.e.slice(8) : day(e.e).toLocaleDateString("en-US", {month:"short", day:"numeric"}));
+};
+const now = () => { const n = new Date(), p2 = x => String(x).padStart(2, "0"); return `${n.getFullYear()}-${p2(n.getMonth() + 1)}-${p2(n.getDate())}`; };
+let TODAY = now(), showPast = false;
+// Each date is written once; the day's other events line up under it
+const mins = h => { const x = /^(\d+)(?::(\d+))? ([AP])M$/.exec(h); return x ? (x[1] % 12 + (x[3] === "P" ? 12 : 0)) * 60 + +(x[2] || 0) : -1; }; // all-day first
+function days(ev){
+  const by = {};
+  ev.forEach(e => (by[e.s] = by[e.s] || []).push(e));
+  return Object.keys(by).sort().map(s => {
+    const list = by[s].sort((a, b) => mins(a.h) - mins(b.h)), same = list.every(e => e.e === list[0].e);
+    const date = when(same ? list[0] : {s, e: ""});
+    return `<div class="day">${list.map((e, i) => {
+      const till = !same && e.e ? "to " + (e.e.slice(5,7) === s.slice(5,7) ? when({s: e.e, e: ""}) : day(e.e).toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"})) : "";
+      const small = [e.h, till].filter(Boolean).join(" · ");
+      return `<div class="ev ${e.k}" style="--c:var(--${e.k})"><span class="d">${i ? `<span class="sr">${date}</span>` : date}</span><span class="t">${esc(e.t)}${small ? ` <span class="h">${esc(small)}</span>` : ""}</span></div>`;
+    }).join("")}</div>`;
+  }).join("");
+}
+function weekly(ev, big){
+  const by = {};
+  ev.forEach(e => (by[e.t + "|" + e.h] = by[e.t + "|" + e.h] || []).push(+e.s.slice(8)));
+  const out = Object.entries(by).map(([k, d]) => { const [t, h] = k.split("|"); return `<div><b>${esc(t)}</b> ${h}: ${d.join(", ")}</div>`; });
+  // Samaiyas and utsavs often take the place of a weekly sabha, so their dates are listed here too
+  const d = [...new Set(big.map(e => +e.s.slice(8) + (e.e ? "–" + when({s: e.e, e: ""}).split(" ")[1] : "")))];
+  if (d.length) out.push(`<div class="u"><b>${esc(K.U)}</b>: ${d.join(", ")}</div>`);
+  return out.length ? `<div class="wk">${out.join("")}</div>` : "";
+}
+function draw(){
+  keys = Object.keys(K).filter(k => D.events.some(e => e.k === k));
+  picks = picks.filter(k => keys.includes(k));
+  $("lg").innerHTML = keys.map(k => `<button data-k="${k}" aria-pressed="${picks.includes(k)}"><span class="dot" style="background:var(--${k})"></span>${esc(K[k])}</button>`).join("");
+  $("lg").querySelectorAll("button").forEach(b => b.onclick = () => { const k = b.dataset.k, had = picks.includes(k);
+    picks = multi ? (had ? picks.filter(x => x !== k) : [...picks, k]) : had && picks.length === 1 ? [] : [k];
+    draw(); $("lg").querySelector(`[data-k="${k}"]`).focus(); });
+  $("lg").classList.toggle("one", !!picks.length);
+  $("all").hidden = !picks.length;
+  $("multi").setAttribute("aria-pressed", multi);
+  const past = e => (e.e || e.s) < TODAY, any = D.events.some(past);
+  const list = D.events.filter(e => showPast || !past(e));
+  // An event already under way sits in the current month
+  const mon = e => (!showPast && e.s < TODAY ? TODAY : e.s).slice(0,7);
+  const shown = [...new Set(list.map(mon))].sort(), years = new Set(shown.map(i => i.slice(0,4))).size > 1;
+  const name = i => M[+i.slice(5) - 1], first = (i, x) => years && (!x || shown[x - 1].slice(0,4) !== i.slice(0,4)); // first month of a year
+  $("past").hidden = !any;
+  $("past").textContent = showPast ? "Hide earlier dates" : "Show earlier dates";
+  $("g").innerHTML = shown.map((i, x) => {
+    const ev = list.filter(e => (!picks.length || picks.includes(e.k)) && mon(e) === i);
+    const body = days(ev.filter(e => e.k !== "W")) + (!picks.length || picks.includes("W") ? weekly(ev.filter(e => e.k === "W"), list.filter(e => e.k === "U" && mon(e) === i)) : "");
+    return `${first(i, x) ? `<div class="year">${i.slice(0,4)}</div>` : ""}<section class="month" id="m${i}"><h2>${name(i)} <span>${i.slice(0,4)}</span></h2>${body || '<div class="empty">None this month</div>'}</section>`;
+  }).join("") || '<p class="empty">No dates to show yet.</p>';
+  $("mn").innerHTML = shown.map((i, x) => `${first(i, x) ? `<span class="yr">${i.slice(0,4)}</span>` : ""}<button data-m="${i}" aria-label="${name(i)} ${i.slice(0,4)}">${name(i).slice(0,3)}</button>`).join("");
+  $("mn").querySelectorAll("button").forEach(b => b.onclick = () => { panel(false); $("m" + b.dataset.m).scrollIntoView({behavior:"smooth"}); });
+  $("fb").textContent = picks.length ? `Filter (${picks.length})` : "Filter";
+  spy();
+}
+function panel(open){ $("fp").hidden = !open; $("fb").setAttribute("aria-expanded", open); }
+function spy(){
+  const s = [...document.querySelectorAll(".month")];
+  const end = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4; // a short last month cannot reach the top
+  const c = end ? s[s.length - 1] : s.filter(x => x.getBoundingClientRect().top < 120).pop() || s[0];
+  document.querySelectorAll("#mn button").forEach(b => {
+    const cur = !!c && "m" + b.dataset.m === c.id;
+    if (cur && !b.classList.contains("cur")) $("mn").scrollLeft = b.offsetLeft - $("mn").clientWidth / 2 + b.offsetWidth / 2;
+    b.classList.toggle("cur", cur);
+  });
+  $("top").hidden = scrollY < 600;
+}
+addEventListener("scroll", spy, {passive:true});
+$("fb").onclick = () => panel($("fp").hidden);
+$("top").onclick = () => scrollTo({top:0, behavior:"smooth"});
+$("past").onclick = () => { showPast = !showPast; draw(); };
+$("all").onclick = () => { picks = []; multi = false; draw(); };
+$("multi").onclick = () => { multi = !multi; draw(); };
+$("upd").textContent = D.upd;
+const EVERY = 15 * 60 * 1000; // look for changes every 15 minutes
+let checked = 0;
+async function refresh(){
+  if (!LIVE) return;
+  checked = Date.now();
+  if (TODAY !== now()) { TODAY = now(); draw(); }
+  try {
+    const x = await (await fetch(LIVE)).json();
+    if (!good(x) || x.ts <= D.ts) return;
+    shown(x);
+    const moved = JSON.stringify(x.events) !== JSON.stringify(D.events);
+    D = x; $("upd").textContent = D.upd; if (moved) draw();
+    localStorage.setItem("cal27-data", JSON.stringify(x));
+  } catch (_) {} // no signal: keep the dates already on screen
+}
+draw();
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, EVERY);
+
+// ---- Install as an app ----
+const UA = navigator.userAgent;
+const iOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const android = /Android/.test(UA);
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const inApp = /FBAN|FBAV|Instagram|Line\/|; wv\)/.test(UA) || (iOS && !standalone && !/Safari\//.test(UA));
+const store = {get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} }};
+let ask = null;
+const waiting = () => Date.now() - (+store.get("cal27-later") || 0) < 30 * 864e5;
+const STEPS = inApp ? ["Open this page in " + (iOS ? "Safari" : "Chrome") + " from the menu of this app", "Then tap <b>Install as an app</b> at the top"]
+  : iOS ? ["Tap the <b>Share</b> button (a square with an up arrow). If you don't see it, tap <b>•••</b> first", "Choose <b>Add to Home Screen</b>. You may need to scroll down or tap <b>More</b>", "Tap <b>Add</b>"]
+  : ["Open the browser menu (<b>⋮</b> or <b>☰</b>)", "Tap <b>Install app</b> or <b>Add to Home screen</b>"];
+function card(){
+  $("is").innerHTML = STEPS.map(x => `<li>${x}</li>`).join("");
+  $("is").hidden = !!ask; $("iy").hidden = !ask;
+  $("ix").textContent = ask ? "Not now" : "Got it";
+  $("ic").hidden = false;
+}
+let back = false;
+function shut(){ $("ic").hidden = true; if (back) $("ib").focus(); back = false; }
+if (!standalone) {
+  $("ib").hidden = !(iOS || android) || store.get("cal27-installed") === "1";
+  if (!$("ib").hidden && !waiting()) setTimeout(() => { if (!waiting() && $("ic").hidden && !$("ib").hidden) card(); }, iOS ? 1500 : 3000);
+  addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); ask = e; store.set("cal27-installed", "0"); $("ib").hidden = false;
+    if (!waiting() || !$("ic").hidden) card();
+  });
+  addEventListener("appinstalled", () => { ask = null; store.set("cal27-installed", "1"); $("ic").hidden = $("ib").hidden = true; });
+}
+$("ib").onclick = () => { back = true; card(); $("ic").focus(); };
+$("ix").onclick = () => { store.set("cal27-later", Date.now()); shut(); };
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("ic").hidden) $("ix").click(); });
+$("iy").onclick = async () => {
+  shut();
+  const a = ask; ask = null;
+  if (!a) return;
+  a.prompt();
+  const c = await a.userChoice;
+  if (c.outcome !== "accepted") store.set("cal27-later", Date.now());
+};
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+// An app left open for a while picks up new dates when it is opened again
+const opened = Date.now();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  if (Date.now() - opened > 36e5) location.reload();
+  else if (Date.now() - checked > EVERY) refresh();
+});
+</script>
+</body>
+</html>
