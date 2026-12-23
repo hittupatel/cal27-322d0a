@@ -68,6 +68,12 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 .ev.U .d{color:var(--maroon);padding-left:8px;flex-basis:82px;margin-right:-8px}
 .ev.U .t{font-weight:700;color:var(--maroon)}
 .ev.U .h{font-weight:400}
+.day.now{background:#FFE8C7;border:2px solid var(--maroon);border-radius:10px;padding:2px 8px;margin:6px -8px}
+.day.now .ev.U{background:none}
+.day.now .h,.day.now .d{color:#55463D}
+.tag,.wk mark{background:var(--maroon);color:#fff;border-radius:999px;font-weight:700}
+.tag{display:block;width:max-content;margin-top:3px;padding:1px 8px;font-size:11.5px}
+.wk mark{padding:1px 8px;white-space:nowrap}
 .wk{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;font-size:13px;color:var(--grey);line-height:1.45}
 .wk b{color:var(--ink)}
 .wk .u,.wk .u b{color:var(--maroon)}
@@ -142,19 +148,22 @@ function days(ev){
   return Object.keys(by).sort().map(s => {
     const list = by[s].sort((a, b) => mins(a.h) - mins(b.h)), same = list.every(e => e.e === list[0].e);
     const date = when(same ? list[0] : {s, e: ""});
-    return `<div class="day">${list.map((e, i) => {
+    // Today's date, or an event of several days that is under way
+    const tag = s === TODAY ? "Today" : list.every(e => e.s < TODAY && e.e >= TODAY) ? "Now on" : "";
+    return `<div class="day${tag ? " now" : ""}">${list.map((e, i) => {
       const till = !same && e.e ? "to " + (e.e.slice(5,7) === s.slice(5,7) ? when({s: e.e, e: ""}) : day(e.e).toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"})) : "";
       const small = [e.h, till].filter(Boolean).join(" · ");
-      return `<div class="ev ${e.k}" style="--c:var(--${e.k})"><span class="d">${i ? `<span class="sr">${date}</span>` : date}</span><span class="t">${esc(e.t)}${small ? ` <span class="h">${esc(small)}</span>` : ""}</span></div>`;
+      return `<div class="ev ${e.k}" style="--c:var(--${e.k})"><span class="d">${i ? `<span class="sr">${date}</span>` : date + (tag ? `<span class="tag">${tag}</span>` : "")}</span><span class="t">${esc(e.t)}${small ? ` <span class="h">${esc(small)}</span>` : ""}</span></div>`;
     }).join("")}</div>`;
   }).join("");
 }
+const mark = d => `<mark>${d} · Today</mark>`;
 function weekly(ev, big){
   const by = {};
-  ev.forEach(e => (by[e.t + "|" + e.h] = by[e.t + "|" + e.h] || []).push(+e.s.slice(8)));
+  ev.forEach(e => (by[e.t + "|" + e.h] = by[e.t + "|" + e.h] || []).push(e.s === TODAY ? mark(+e.s.slice(8)) : +e.s.slice(8)));
   const out = Object.entries(by).map(([k, d]) => { const [t, h] = k.split("|"); return `<div><b>${esc(t)}</b> ${h}: ${d.join(", ")}</div>`; });
   // Samaiyas and utsavs often take the place of a weekly sabha, so their dates are listed here too
-  const d = [...new Set(big.map(e => +e.s.slice(8) + (e.e ? "–" + when({s: e.e, e: ""}).split(" ")[1] : "")))];
+  const d = [...new Set(big.map(e => { const x = +e.s.slice(8) + (e.e ? "–" + when({s: e.e, e: ""}).split(" ")[1] : ""); return e.s <= TODAY && (e.e || e.s) >= TODAY ? mark(x) : x; }))];
   if (d.length) out.push(`<div class="u"><b>${esc(K.U)}</b>: ${d.join(", ")}</div>`);
   return out.length ? `<div class="wk">${out.join("")}</div>` : "";
 }
